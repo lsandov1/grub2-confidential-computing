@@ -68,7 +68,7 @@ grub2-mkimage \
 	--sbat sbat.csv \
 	-d '%{grub_dir}' \
 	all_video at_keyboard \
-	backtrace blscfg boot \
+	backtrace blscfg blsuki boot \
 	cat chain configfile connectefi cryptodisk \
 	echo efi_netfs efifwsetup efinet ext2 \
 	f2fs fat font \

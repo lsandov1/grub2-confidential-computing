@@ -54,6 +54,7 @@ grub2-mkimage \
 	-o grub%{efiarch}.efi.orig \
 	-d /usr/lib/grub/%{grub_target_name} \
 	--disable-tpm-string-pcr \
+	--package-string "GRUB CC %{grub_version}-%{grub_release}" \
 	--sbat sbat.csv \
 	-m memdisk.squashfs \
 	-c '%{SOURCE2}' \

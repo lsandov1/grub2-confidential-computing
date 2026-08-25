@@ -47,24 +47,69 @@
 # GRUB modules to be included into the single image
 # TODO: Strip non-required modules
 #
-%global grub_modules  " all_video boot blscfg btrfs blsuki	\\\
-			cat configfile cryptodisk		\\\
-			echo ext2 f2fs fat font			\\\
-			gcry_rijndael gcry_rsa gcry_serpent	\\\
-			gcry_sha256 gcry_twofish gcry_whirlpool	\\\
-			gfxmenu gfxterm gzio			\\\
-			halt hfsplus http increment iso9660	\\\
-			jpeg loadenv loopback linux lvm luks	\\\
-			luks2					\\\
-			memdisk					\\\
-			mdraid09 mdraid1x minicmd net		\\\
-			normal part_apple part_msdos part_gpt	\\\
-			password_pbkdf2 pgp png reboot regexp	\\\
-			search search_fs_uuid search_fs_file	\\\
-			search_label serial sleep		\\\
-			squash4					\\\
-			syslinuxcfg				\\\
-			test tftp version video xfs zstd "
+%global grub_modules  " \\\
+	all_video \\\
+	blscfg \\\
+	blsuki	\\\
+	boot \\\
+	btrfs \\\
+	cat \\\
+	configfile \\\
+	cryptodisk \\\
+	echo \\\
+	ext2 \\\
+	f2fs \\\
+	fat \\\
+	font \\\
+	gcry_rijndael \\\
+	gcry_rsa \\\
+	gcry_serpent \\\
+	gcry_sha256 \\\
+	gcry_twofish \\\
+	gcry_whirlpool	\\\
+	gfxmenu \\\
+	gfxterm \\\
+	gzio \\\
+	halt \\\
+	hfsplus \\\
+	http \\\
+	increment \\\
+	iso9660	\\\
+	jpeg \\\
+	linux \\\
+	loadenv \\\
+	loopback \\\
+	luks \\\
+	luks2 \\\
+	lvm \\\
+	mdraid09 \\\
+	mdraid1x \\\
+	memdisk \\\
+	minicmd \\\
+	net \\\
+	normal \\\
+	part_apple \\\
+	part_gpt \\\
+	part_msdos \\\
+	password_pbkdf2 \\\
+	pgp \\\
+	png \\\
+	reboot \\\
+	regexp	\\\
+	search \\\
+	search_fs_file	\\\
+	search_fs_uuid \\\
+	search_label \\\
+	serial \\\
+	sleep \\\
+	squash4 \\\
+	syslinuxcfg \\\
+	test \\\
+	tftp \\\
+	version \\\
+	video \\\
+	xfs \\\
+	zstd "
 
 %global efi_modules " efi_netfs efifwsetup efinet lsefi lsefimmap connectefi bli "
 

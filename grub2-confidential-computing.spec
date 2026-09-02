@@ -1,5 +1,98 @@
-Source0:	grub2-confidential-computing.macros
-%include %{SOURCE0}
+%global _enable_debug_packages 0
+
+#
+# Arch variables
+#
+%ifarch aarch64
+%global efiarch aa64
+%global grub_target_name arm64-efi
+%global package_arch efi-aa64
+%endif
+
+%ifarch x86_64
+%global efiarch x64
+%global grub_target_name x86_64-efi
+%global package_arch efi-x64
+%endif
+
+#
+# Get version/release from GRUB's efi package required for sbat generation
+#
+%global grub_version %{expand:%%(\\\
+	if rpm -q grub2-%{package_arch} >/dev/null 2>&1; then \\\
+		rpm -q grub2-%{package_arch} | rpmsort | tail -1 \\\
+		| xargs rpm -q --qf '%{version}'; \\\
+	else \\\
+		echo 0; \\\
+	fi)}
+%global grub_release %{expand:%%(\\\
+	if rpm -q grub2-%{package_arch} >/dev/null 2>&1; then \\\
+		rpm -q grub2-%{package_arch} | rpmsort | tail -1 \\\
+		| xargs rpm -q --qf '%{release}'; \\\
+	else \\\
+		echo 0; \\\
+	fi)}
+
+#
+# Set the directory wher the image would be installed
+# e.g. grub_dir = /usr/lib/efi/grub2-confidential-computing/1:2.12-74.fc45/EFI/fedora
+# it is a long path but it is consistent with GRUB package
+#
+%global evr %{epoch}:%{version}-%{release}
+%global _libdir %{_exec_prefix}/lib
+%global grub_evr_dir %{_libdir}/efi/%{name}/%{evr}
+%global grub_dir %{grub_evr_dir}/EFI/%{efi_vendor}
+
+#
+# GRUB modules to be included into the single image
+# TODO: Strip non-required modules
+#
+%global grub_modules  " \\\
+	all_video \\\
+	blscfg \\\
+	blsuki	\\\
+	boot \\\
+	btrfs \\\
+	configfile \\\
+	echo \\\
+	ext2 \\\
+	f2fs \\\
+	fat \\\
+	gfxmenu \\\
+	gfxterm \\\
+	hfsplus \\\
+	http \\\
+	increment \\\
+	iso9660	\\\
+	jpeg \\\
+	linux \\\
+	mdraid09 \\\
+	mdraid1x \\\
+	memdisk \\\
+	net \\\
+	normal \\\
+	part_apple \\\
+	part_gpt \\\
+	part_msdos \\\
+	pgp \\\
+	serial \\\
+	sleep \\\
+	squash4 \\\
+	test \\\
+	tftp \\\
+	version \\\
+	video \\\
+	xfs "
+
+%global efi_modules " efifwsetup  bli "
+
+%ifarch x86_64
+%global platform_modules " chain tpm usb usbserial_common usbserial_pl2303 usbserial_ftdi usbserial_usbdebug keylayouts at_keyboard "
+%endif
+
+%ifarch aarch64
+%global platform_modules " "
+%endif
 
 Name:		grub2-confidential-computing
 Epoch:		1
@@ -23,9 +116,9 @@ BuildRequires:	rpm
 BuildRequires:	sed
 BuildRequires:	squashfs-tools
 
-Source1:	sbat.csv.in
-Source2:	grub_prefix_embedded.cfg
-Source3:	grub.cfg
+Source0:	sbat.csv.in
+Source1:	grub_prefix_embedded.cfg
+Source2:	grub.cfg
 
 
 %description
@@ -38,11 +131,11 @@ This is a GRUB image for use in Confidential Computing Environments.
 
 sed -e 's,@@VERSION@@,%{grub_version},g' \
     -e 's,@@VERSION_RELEASE@@,%{grub_version}-%{grub_release},g' \
-    < '%{SOURCE1}' > sbat.csv
+    < '%{SOURCE0}' > sbat.csv
 
 mkdir -p memdisk/fonts memdisk/grub2
 cp /usr/share/grub/unicode.pf2 memdisk/fonts
-cp %{SOURCE3} memdisk/grub2/grub.cfg
+cp %{SOURCE2} memdisk/grub2/grub.cfg
 mksquashfs memdisk memdisk.squashfs -comp lzo
 
 GRUB_MODULES+=%{grub_modules}
@@ -57,7 +150,7 @@ grub2-mkimage \
 	--package-string "GRUB CC %{grub_version}-%{grub_release}" \
 	--sbat sbat.csv \
 	-m memdisk.squashfs \
-	-c '%{SOURCE2}' \
+	-c '%{SOURCE1}' \
 	-p /EFI/%{efi_vendor} \
 	${GRUB_MODULES}
 

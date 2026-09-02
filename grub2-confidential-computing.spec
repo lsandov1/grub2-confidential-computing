@@ -38,15 +38,18 @@
 # e.g. grub_dir = /usr/lib/efi/grub2-confidential-computing/1:2.12-74.fc45/EFI/fedora
 # it is a long path but it is consistent with GRUB package
 #
-%global evr %{epoch}:%{version}-%{release}
-%global _libdir %{_exec_prefix}/lib
-%global grub_evr_dir %{_libdir}/efi/%{name}/%{evr}
-%global grub_dir %{grub_evr_dir}/EFI/%{efi_vendor}
 
 #
-# GRUB modules to be included into the single image
-# TODO: Strip non-required modules
+# For each subfolder, define a variable so %install & %files can properly definine them
+# Final path would look like /usr/lib/efi/grub2-confidential-computing/1:2.12-74.fc45/EFI/fedora
 #
+%global _libdir %{_exec_prefix}/lib
+%global grub_efi_dir %{_libdir}/efi
+%global grub_name_dir %{grub_efi_dir}/%{name}
+%global grub_evr_dir %{grub_name_dir}/%{epoch}:%{version}-%{release}
+%global grub_uppercase_efi_dir %{grub_evr_dir}/EFI
+%global grub_dir %{grub_uppercase_efi_dir}/%{efi_vendor}
+
 %global grub_modules  " \\\
 	all_video \\\
 	blscfg \\\
@@ -107,7 +110,7 @@ ExclusiveArch:	aarch64 x86_64
 BuildRequires:	coreutils
 BuildRequires:	efi-srpm-macros
 BuildRequires:	findutils
-BuildRequires:  git
+BuildRequires:	git
 BuildRequires:	grub2-efi-%{efiarch}
 BuildRequires:	grub2-efi-%{efiarch}-modules
 BuildRequires:	grub2-tools
@@ -158,10 +161,18 @@ grub2-mkimage \
 
 %install
 set -e
+install -d -m 0700 ${RPM_BUILD_ROOT}%{grub_efi_dir}/
+install -d -m 0700 ${RPM_BUILD_ROOT}%{grub_name_dir}/
+install -d -m 0700 ${RPM_BUILD_ROOT}%{grub_evr_dir}/
+install -d -m 0700 ${RPM_BUILD_ROOT}%{grub_uppercase_efi_dir}/
 install -d -m 0700 ${RPM_BUILD_ROOT}%{grub_dir}/
 install -m 700 grub%{efiarch}.efi ${RPM_BUILD_ROOT}%{grub_dir}/grub%{efiarch}.efi
 
 %files
+%dir %attr(0700,root,root) %{grub_efi_dir}
+%dir %attr(0700,root,root) %{grub_name_dir}
+%dir %attr(0700,root,root) %{grub_evr_dir}
+%dir %attr(0700,root,root) %{grub_uppercase_efi_dir}
 %dir %attr(0700,root,root) %{grub_dir}
 %attr(0700,root,root) %{grub_dir}/grub%{efiarch}.efi
 

@@ -40,7 +40,7 @@
 #
 
 #
-# For each subfolder, define a variable so %install & %files can properly definine them
+# For each subfolder, define a variable so %%install & %%files can properly definine them
 # Final path would look like /usr/lib/efi/grub2-confidential-computing/1:2.12-74.fc45/EFI/fedora
 #
 %global _libdir %{_exec_prefix}/lib
@@ -98,11 +98,18 @@
 %endif
 
 Name:		grub2-confidential-computing
+
+# Epoch should match the one for standard grub2 package so in case the latter changes
+# this must be bumped and keep it synced all time
 Epoch:		1
+
 Version:	1
-Release:	2%{?dist}
+Release:	%autorelease
 Summary:	Grub image for use in confidential computing
+
+# As in the Epoch, the License must match the grub2's one
 License:	GPL-3.0-or-later
+
 URL:		http://www.gnu.org/software/grub/
 
 ExclusiveArch:	aarch64 x86_64
@@ -161,24 +168,19 @@ grub2-mkimage \
 
 %install
 set -e
-install -d -m 0700 ${RPM_BUILD_ROOT}%{grub_efi_dir}/
-install -d -m 0700 ${RPM_BUILD_ROOT}%{grub_name_dir}/
-install -d -m 0700 ${RPM_BUILD_ROOT}%{grub_evr_dir}/
-install -d -m 0700 ${RPM_BUILD_ROOT}%{grub_uppercase_efi_dir}/
+install -d -m 0755 ${RPM_BUILD_ROOT}%{grub_efi_dir}/
+install -d -m 0755 ${RPM_BUILD_ROOT}%{grub_name_dir}/
+install -d -m 0755 ${RPM_BUILD_ROOT}%{grub_evr_dir}/
+install -d -m 0755 ${RPM_BUILD_ROOT}%{grub_uppercase_efi_dir}/
 install -d -m 0700 ${RPM_BUILD_ROOT}%{grub_dir}/
 install -m 700 grub%{efiarch}.efi ${RPM_BUILD_ROOT}%{grub_dir}/grub%{efiarch}.efi
 
 %files
-%dir %attr(0700,root,root) %{grub_efi_dir}
-%dir %attr(0700,root,root) %{grub_name_dir}
-%dir %attr(0700,root,root) %{grub_evr_dir}
-%dir %attr(0700,root,root) %{grub_uppercase_efi_dir}
+%dir %attr(0755,root,root) %{grub_efi_dir}
+%dir %attr(0755,root,root) %{grub_name_dir}
+%dir %attr(0755,root,root) %{grub_evr_dir}
+%dir %attr(0755,root,root) %{grub_uppercase_efi_dir}
 %dir %attr(0700,root,root) %{grub_dir}
 %attr(0700,root,root) %{grub_dir}/grub%{efiarch}.efi
 
-%changelog
-* Thu Aug 06 2026 Leo Sandoval <lsandoval@redhat.com> - 1-2
-- refactor
-
-* Wed Nov 19 2025 Peter Jones <pjones@redhat.com> - 1-1
-- Sigh.
+%autochangelog
